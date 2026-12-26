@@ -1,6 +1,6 @@
 # Estante de Derecho
 
-Web de práctica tipo test con 1.400 preguntas (100 por tema). Es estática: no necesita instalación ni compilación.
+Web de práctica tipo test con 2.800 preguntas (200 por tema). Es estática: no necesita instalación ni compilación.
 
 ## Publicar en GitHub Pages
 
