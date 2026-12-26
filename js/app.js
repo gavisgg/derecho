@@ -77,7 +77,7 @@ function vInicio() {
   <section class="hero"><div class="wrap">
     <div class="intro">
       <div><h1>Llena los catorce tomos</h1>
-      <p>Cada tomo es un tema con 200 preguntas. El pan de oro sube con las que aciertas: ${g.bien ? `llevas <b>${g.bien.toLocaleString('es-ES')}</b> de ${g.total.toLocaleString('es-ES')}` : 'elige uno para empezar'}.</p></div>
+      <p>Cada tomo es un tema con 300 preguntas. El pan de oro sube con las que aciertas: ${g.bien ? `llevas <b>${g.bien.toLocaleString('es-ES')}</b> de ${g.total.toLocaleString('es-ES')}` : 'elige uno para empezar'}.</p></div>
       <div class="cta">
         ${act ? `<a class="btn gold" href="#/test">Seguir: pregunta ${act.i + 1} de ${act.qs.length}</a>` : ''}
         <button class="btn ${act ? 'line' : 'gold'}" data-a="azar">Examen de todos los temas</button>
@@ -97,7 +97,9 @@ function vInicio() {
 }
 
 /* ---------- Nuevo test ---------- */
+const CANTIDADES = [10, 20, 30, 50, 100, 300];
 const conf = Object.assign({ n: 20, modo: 'practica', de: 'todas' }, leer('conf', {}));
+if (!CANTIDADES.includes(conf.n)) conf.n = 20;
 let sel = new Set(TEMAS.map(t => t.n));
 const FILTRO = { todas: () => true, nuevas: id => !stats[id], falladas: id => stats[id]?.u === 0 };
 function vNuevo(arg) {
@@ -108,8 +110,8 @@ function vNuevo(arg) {
     <fieldset><legend>Temas</legend>
       <div class="row"><button type="button" class="mini" data-s="1">Marcar todos</button><button type="button" class="mini" data-s="0">Quitar todos</button></div>
       <div class="temas">${TEMAS.map(t => `<label class="chk"><input type="checkbox" name="t" value="${t.n}" ${sel.has(t.n) ? 'checked' : ''}><span><b>${t.n}</b> ${esc(t.titulo)}</span></label>`).join('')}</div></fieldset>
-    <fieldset><legend>Número de preguntas</legend><div class="picks six">${radio('n', [10, 20, 30, 50, 100, 200].map(x => [x, x]))}</div></fieldset>
-    <fieldset><legend>Qué preguntas</legend><div class="picks">${radio('de', [['todas', 'Todas', 'Al azar entre las 200 de cada tema'], ['nuevas', 'Sin responder', 'Las que aún no has visto'], ['falladas', 'Falladas', 'Las que fallaste la última vez']])}</div></fieldset>
+    <fieldset><legend>Número de preguntas</legend><div class="picks six">${radio('n', CANTIDADES.map(x => [x, x]))}</div></fieldset>
+    <fieldset><legend>Qué preguntas</legend><div class="picks">${radio('de', [['todas', 'Todas', 'Al azar entre las 300 de cada tema'], ['nuevas', 'Sin responder', 'Las que aún no has visto'], ['falladas', 'Falladas', 'Las que fallaste la última vez']])}</div></fieldset>
     <fieldset><legend>Corrección</legend><div class="picks two">${radio('modo', [['practica', 'Práctica', 'Se corrige al responder cada pregunta'], ['examen', 'Examen', 'Se corrige todo al terminar']])}</div></fieldset>
     <div class="bar"><p id="hay" role="status"></p><button class="btn big" id="go">Empezar</button></div>
   </form></div>`;
@@ -258,7 +260,7 @@ function vEstadisticas() {
       <div class="go"><a class="mini" href="#/nuevo/${t.n}" aria-label="Practicar tema ${t.n}">Practicar</a>${r.mal ? `<button class="mini" data-t="${t.n}">Repasar ${plural(r.mal, 'fallo', 'fallos')}</button>` : ''}</div></li>`; }).join('')}</ul>
     <h2>Tus datos</h2><p class="mut">El progreso se guarda solo en este navegador. Descarga una copia para llevarlo a otro dispositivo.</p>
     <div class="row"><button class="btn ghost" id="exp">Descargar copia</button><button class="btn ghost" id="imp">Cargar copia</button><input type="file" id="file" accept="application/json,.json" hidden><button class="btn ghost danger" id="del">Borrar progreso</button></div><p id="msg" role="status" class="mut"></p></div>`;
-  $$('[data-t]', app).forEach(b => b.onclick = () => empezar(elegir([+b.dataset.t], 200, id => stats[id]?.u === 0), 'practica', `Tema ${b.dataset.t}: ${TEMA[b.dataset.t].corto} (falladas)`));
+  $$('[data-t]', app).forEach(b => b.onclick = () => empezar(elegir([+b.dataset.t], 300, id => stats[id]?.u === 0), 'practica', `Tema ${b.dataset.t}: ${TEMA[b.dataset.t].corto} (falladas)`));
   $('#exp').onclick = () => {
     const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'derecho', stats, historial: hist })], { type: 'application/json' }));
     a.href = u; a.download = `derecho-progreso-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
